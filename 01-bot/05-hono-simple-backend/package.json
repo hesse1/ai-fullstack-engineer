@@ -1,0 +1,7 @@
+{
+  "type": "module",
+  "dependencies": {
+    "@hono/node-server": "latest",
+    "hono": "latest"
+  }
+}
