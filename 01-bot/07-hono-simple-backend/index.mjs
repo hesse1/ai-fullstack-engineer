@@ -1,7 +1,7 @@
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
 
-import { telegramRoutes } from './src/representation/telegram-routes.mjs';
+import { telegramRoutes } from './src/presentation/telegram-routes.mjs';
 import { telegramApiClient } from './src/adapters/telegram-bot-client.mjs';
 
 const app = new Hono();

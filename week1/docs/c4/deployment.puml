@@ -1,0 +1,25 @@
+@startuml
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
+
+LAYOUT_WITH_LEGEND()
+title Локальное окружение Telegram-бота
+
+System_Ext(telegram, "Telegram Bot API")
+System_Ext(weatherApi, "WeatherAPI.com")
+System_Ext(frankfurter, "Frankfurter")
+System_Ext(geocoding, "Open-Meteo Geocoding API")
+System_Ext(cloudflare, "Cloudflare Tunnel", "Публичный HTTPS-адрес")
+
+Deployment_Node(local, "Локальная машина", "Локальное окружение") {
+  Node(tunnel, "cloudflared", "Cloudflare Tunnel", "Передаёт входящие запросы локальному приложению")
+  Container(app, "Приложение бота", "Node.js, Hono", "HTTP-сервер на порту 3002")
+}
+
+Rel(telegram, cloudflare, "Передаёт Update", "HTTPS webhook")
+Rel(tunnel, cloudflare, "Подключается к туннелю")
+Rel(tunnel, app, "Передаёт webhook", "HTTP localhost:3002")
+Rel(app, telegram, "Регистрирует webhook и отправляет сообщения", "HTTPS/JSON")
+Rel(app, weatherApi, "Запрашивает погоду", "HTTPS/JSON")
+Rel(app, frankfurter, "Запрашивает курс валют", "HTTPS/JSON")
+Rel(app, geocoding, "Запрашивает часовой пояс города", "HTTPS/JSON")
+@enduml

@@ -1,3 +1,3 @@
-import { telegramPollingServer } from './src/representation/telegram-poller.mjs';
+import { telegramPollingServer } from './src/presentation/telegram-poller.mjs';
 
 telegramPollingServer.start();
