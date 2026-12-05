@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+
+title 02-01-bot — компоненты приложения (C4, уровень 3)
+LAYOUT_WITH_LEGEND()
+
+System_Ext(telegram, "Telegram", "Передаёт обновления и предоставляет Bot API.")
+
+Container_Boundary(bot_app, "Приложение бота") {
+    Component(bootstrap, "Точка входа", "index.mjs", "Запускает Hono на порту 3002, подключает маршруты и инициирует регистрацию webhook.")
+    Component(routes, "Маршруты Telegram", "src/presentation/telegram-routes.mjs", "Проверяет секрет webhook и извлекает chatId и text из текстового сообщения.")
+    Component(echo, "Сценарий эхо-ответа", "src/application/echo-message-use-case.mjs", "Добавляет префикс к исходному тексту.")
+    Component(api, "Клиент Telegram Bot API", "src/adapters/telegram-bot-client.mjs", "Регистрирует webhook с секретом и отправляет сообщения через fetch.")
+}
+
+Rel(bootstrap, routes, "Подключает маршруты под /telegram", "app.route")
+Rel(bootstrap, api, "Передаёт публичный URL после запуска HTTP-сервера", "setWebhook")
+Rel(telegram, routes, "Передаёт обновление с секретом в заголовке", "HTTPS POST /telegram/webhook")
+Rel(routes, echo, "Передаёт chatId и text из текстового сообщения", "execute")
+Rel(echo, api, "Передаёт chatId и текст ответа", "sendMessage")
+Rel(api, telegram, "Регистрирует webhook и отправляет сообщения", "HTTPS, Telegram Bot API")
+@enduml

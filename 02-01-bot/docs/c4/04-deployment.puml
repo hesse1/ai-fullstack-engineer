@@ -1,0 +1,29 @@
+@startuml
+!include <C4/C4_Deployment>
+
+title 02-01-bot — развёртывание для локальной разработки
+
+Deployment_Node(telegram_cloud, "Инфраструктура Telegram", "Внешний сервис") {
+    System_Ext(telegram, "Telegram", "Отправляет webhook и принимает запросы Bot API.")
+}
+
+Deployment_Node(cloudflare, "Инфраструктура Cloudflare", "Cloudflare Quick Tunnel") {
+    Deployment_Node(public_endpoint, "Публичная точка входа", "*.trycloudflare.com", "Принимает HTTPS-запросы для активного туннеля.")
+}
+
+Deployment_Node(local_host, "Компьютер разработчика", "Локальное окружение") {
+    Deployment_Node(tunnel, "Процесс cloudflared", "pnpm tunnel", "Открывает туннель к Cloudflare и проксирует запросы на http://localhost:3002.")
+    Container(bot_app, "Приложение бота", "Node.js, Hono", "index.mjs запускает HTTP-сервер на порту 3002.")
+}
+
+Rel(telegram, public_endpoint, "Доставляет Telegram Update", "HTTPS POST /telegram/webhook")
+Rel(public_endpoint, tunnel, "Передаёт запрос по туннелю, открытому cloudflared", "Cloudflare Tunnel")
+Rel(tunnel, bot_app, "Проксирует запрос webhook", "HTTP POST localhost:3002/telegram/webhook")
+Rel(bot_app, telegram, "Регистрирует публичный URL webhook и отправляет ответы", "HTTPS, api.telegram.org")
+
+note bottom of bot_app
+  URL в index.mjs должен совпадать с адресом активного туннеля.
+  Импорты token.mjs указывают на каталог над корнем репозитория.
+  При текущем расположении файла в корне запуск завершится ошибкой импорта.
+end note
+@enduml

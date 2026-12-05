@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Context>
+
+title 02-01-bot — системный контекст (C4, уровень 1)
+LAYOUT_WITH_LEGEND()
+
+Person(user, "Пользователь Telegram", "Общается с ботом в чате.")
+System_Ext(telegram, "Telegram", "Принимает сообщения пользователя и доставляет ответы бота в чат.")
+System(bot, "02-01-bot", "Повторяет входящие текстовые сообщения с префиксом.")
+
+Rel(user, telegram, "Отправляет сообщения боту и читает ответы")
+Rel(telegram, bot, "Передаёт обновления")
+Rel(bot, telegram, "Регистрирует webhook и отправляет ответы")
+@enduml

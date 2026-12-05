@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+
+title 02-01-bot — контейнеры (C4, уровень 2)
+LAYOUT_WITH_LEGEND()
+
+Person(user, "Пользователь Telegram")
+System_Ext(telegram, "Telegram", "Передаёт обновления и предоставляет Bot API.")
+
+System_Boundary(bot, "02-01-bot") {
+    Container(bot_app, "Приложение бота", "Node.js, Hono", "Принимает webhook, проверяет секрет и формирует эхо-ответы на текстовые сообщения.")
+}
+
+Rel(user, telegram, "Отправляет сообщения боту и читает ответы")
+Rel(telegram, bot_app, "Передаёт Telegram Update с секретом в заголовке", "HTTPS POST /telegram/webhook, JSON")
+Rel(bot_app, telegram, "Регистрирует webhook и отправляет эхо-ответы", "HTTPS, Telegram Bot API")
+@enduml
