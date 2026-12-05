@@ -1,14 +1,14 @@
-import * as secrets from '../../../token.mjs';
+import { config } from '../config.mjs';
 
 export const weatherApiClient = {
   async getCurrent(city) {
-    if (!secrets.WEATHER_API_KEY) {
+    if (!config.weatherApiKey) {
       throw new Error('WeatherAPI key missing');
     }
 
     const url = new URL('https://api.weatherapi.com/v1/current.json');
     url.search = new URLSearchParams({
-      key: secrets.WEATHER_API_KEY,
+      key: config.weatherApiKey,
       q: city,
       lang: 'ru',
     });

@@ -26,8 +26,8 @@ note right of routes
   from getMe, then registers the webhook via setWebhook.
   telegramApiClient handles both startup calls. Use cases send
   their formatted replies through its sendMessage method.
-  The repository root's token.mjs supplies the bot token, webhook
-  secret, and WeatherAPI key.
+  src/config.mjs reads the bot token, webhook secret, and
+  WeatherAPI key from environment variables.
 end note
 
 note right of use_cases

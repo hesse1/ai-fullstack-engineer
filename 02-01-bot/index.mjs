@@ -3,9 +3,9 @@ import { Hono } from 'hono';
 
 import { telegramRoutes } from './src/presentation/telegram-routes.mjs';
 import { telegramApiClient } from './src/adapters/telegram-bot-client.mjs';
+import { config } from './src/config.mjs';
 
-const webhookUrl =
-  'https://requiring-elected-considers-filling.trycloudflare.com/telegram/webhook';
+const webhookUrl = `${config.publicUrl}/telegram/webhook`;
 
 const botUsername = await telegramApiClient.getUsername().catch(() => {
   throw new Error('Failed to get the Telegram bot username');

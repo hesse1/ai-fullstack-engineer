@@ -1,14 +1,19 @@
-import { API_TELEGRAM_TOKEN, WEBHOOK_SECRET } from '../../../token.mjs';
+import { config } from '../config.mjs';
 
 export const telegramApiClient = {
-  baseUrl: `https://api.telegram.org/bot${API_TELEGRAM_TOKEN}`,
+  baseUrl: `https://api.telegram.org/bot${config.telegramToken}`,
 
   async getUsername() {
     const response = await fetch(`${this.baseUrl}/getMe`);
     const data = await response.json();
     const username = data?.result?.username;
 
-    if (!response.ok || data?.ok !== true || typeof username !== 'string' || !username) {
+    if (
+      !response.ok ||
+      data?.ok !== true ||
+      typeof username !== 'string' ||
+      !username
+    ) {
       throw new Error('Telegram getMe failed');
     }
 
@@ -36,7 +41,7 @@ export const telegramApiClient = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         url: webhookUrl,
-        secret_token: WEBHOOK_SECRET,
+        secret_token: config.webhookSecret,
       }),
     });
     const data = await response.json();
