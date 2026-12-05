@@ -1,22 +1,48 @@
 @startuml
 !include <C4/C4_Component>
 
-title 02-01-bot — компоненты приложения (C4, уровень 3)
+title 02-01-bot — Target application components (C4, level 3)
 LAYOUT_WITH_LEGEND()
 
-System_Ext(telegram, "Telegram", "Передаёт обновления и предоставляет Bot API.")
+System_Ext(telegram, "Telegram", "Delivers updates and provides the Bot API.")
+System_Ext(frankfurter, "Frankfurter", "Provides exchange rates.")
+System_Ext(weather_api, "WeatherAPI.com", "Provides current weather by city.")
 
-Container_Boundary(bot_app, "Приложение бота") {
-    Component(bootstrap, "Точка входа", "index.mjs", "Запускает Hono на порту 3002, подключает маршруты и инициирует регистрацию webhook.")
-    Component(routes, "Маршруты Telegram", "src/presentation/telegram-routes.mjs", "Проверяет секрет webhook и извлекает chatId и text из текстового сообщения.")
-    Component(echo, "Сценарий эхо-ответа", "src/application/echo-message-use-case.mjs", "Добавляет префикс к исходному тексту.")
-    Component(api, "Клиент Telegram Bot API", "src/adapters/telegram-bot-client.mjs", "Регистрирует webhook с секретом и отправляет сообщения через fetch.")
+Container_Boundary(bot_app, "Bot application") {
+    Component(bootstrap, "index.mjs", "Composition root", "Starts Hono on port 3002, mounts the routes, and registers the webhook.")
+
+    Boundary(presentation, "src/presentation/") {
+        Component(routes, "telegramRoutes", "Hono router", "Checks X-Telegram-Bot-Api-Secret-Token and returns 401 on mismatch. Routes new messages, accepting command case variations, extra spaces, and @botname suffixes.")
+    }
+
+    Boundary(application, "src/application/") {
+        Component(greeting, "startGreetingUseCase", "Use case", "Greets the user by name when available and shows examples of /convert and /weather.")
+        Component(convert, "convertCurrencyUseCase", "Use case", "Validates the amount and currency codes. Shows the converted amount, rate, and rate date. Uses a rate of 1 for identical currencies and explains errors.")
+        Component(weather, "getWeatherUseCase", "Use case", "Uses the full city name and shows current conditions and local time. Explains missing or unknown cities and service outages.")
+        Component(fallback, "unrecognizedMessageUseCase", "Use case", "Suggests /convert and /weather for plain text, unknown commands, and messages without text.")
+    }
+
+    Boundary(adapters, "src/adapters/") {
+        Component(telegram_client, "telegramApiClient", "HTTP adapter, fetch", "Registers the webhook and sends Telegram messages.")
+        Component(rates_client, "frankfurterApiClient", "HTTP adapter, fetch", "Fetches the exchange rate and its date. Distinguishes unknown currencies from service errors.")
+        Component(weather_client, "weatherApiClient", "HTTP adapter, fetch", "Fetches current conditions in Russian. Distinguishes unknown cities from service errors.")
+    }
 }
 
-Rel(bootstrap, routes, "Подключает маршруты под /telegram", "app.route")
-Rel(bootstrap, api, "Передаёт публичный URL после запуска HTTP-сервера", "setWebhook")
-Rel(telegram, routes, "Передаёт обновление с секретом в заголовке", "HTTPS POST /telegram/webhook")
-Rel(routes, echo, "Передаёт chatId и text из текстового сообщения", "execute")
-Rel(echo, api, "Передаёт chatId и текст ответа", "sendMessage")
-Rel(api, telegram, "Регистрирует webhook и отправляет сообщения", "HTTPS, Telegram Bot API")
+Rel(telegram, routes, "Delivers updates with a secret token header", "HTTPS POST /telegram/webhook")
+Rel(bootstrap, routes, "Mounts routes at /telegram", "app.route")
+Rel(bootstrap, telegram_client, "Registers the public webhook URL on startup", "setWebhook")
+Rel(routes, greeting, "Passes chat and name for /start")
+Rel(routes, convert, "Passes chat and arguments for /convert")
+Rel(routes, weather, "Passes chat and city for /weather")
+Rel(routes, fallback, "Passes chat for an unrecognized message")
+Rel(greeting, telegram_client, "Sends the greeting")
+Rel(convert, telegram_client, "Sends the conversion result or help")
+Rel(weather, telegram_client, "Sends current weather or help")
+Rel(fallback, telegram_client, "Sends the command list")
+Rel(convert, rates_client, "Requests a rate for different currencies")
+Rel(weather, weather_client, "Requests current weather by city")
+Rel(telegram_client, telegram, "Registers the webhook and sends messages", "HTTPS, Telegram Bot API")
+Rel(rates_client, frankfurter, "Requests the exchange rate", "HTTPS GET /v2/rate/{base}/{quote}")
+Rel(weather_client, weather_api, "Requests current weather", "HTTPS GET /v1/current.json with an API key")
 @enduml

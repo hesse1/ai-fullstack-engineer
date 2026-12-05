@@ -1,29 +1,33 @@
 @startuml
 !include <C4/C4_Deployment>
 
-title 02-01-bot — развёртывание для локальной разработки
+title 02-01-bot — Target local development deployment
 
-Deployment_Node(telegram_cloud, "Инфраструктура Telegram", "Внешний сервис") {
-    System_Ext(telegram, "Telegram", "Отправляет webhook и принимает запросы Bot API.")
+Deployment_Node(telegram_cloud, "Telegram infrastructure", "External service") {
+    System_Ext(telegram, "Telegram", "Delivers webhook updates and handles Bot API requests.")
 }
 
-Deployment_Node(cloudflare, "Инфраструктура Cloudflare", "Cloudflare Quick Tunnel") {
-    Deployment_Node(public_endpoint, "Публичная точка входа", "*.trycloudflare.com", "Принимает HTTPS-запросы для активного туннеля.")
+Deployment_Node(cloudflare, "Cloudflare infrastructure", "Cloudflare Quick Tunnel") {
+    Deployment_Node(public_endpoint, "Public webhook endpoint", "*.trycloudflare.com", "Accepts HTTPS requests for the active tunnel.")
 }
 
-Deployment_Node(local_host, "Компьютер разработчика", "Локальное окружение") {
-    Deployment_Node(tunnel, "Процесс cloudflared", "pnpm tunnel", "Открывает туннель к Cloudflare и проксирует запросы на http://localhost:3002.")
-    Container(bot_app, "Приложение бота", "Node.js, Hono", "index.mjs запускает HTTP-сервер на порту 3002.")
+Deployment_Node(local_host, "Developer workstation", "Local environment") {
+    Deployment_Node(tunnel, "cloudflared process", "pnpm tunnel", "Opens a tunnel to Cloudflare and forwards requests to http://localhost:3002.")
+    Container(bot_app, "Bot application", "Node.js, Hono", "index.mjs starts the HTTP server on port 3002.")
 }
 
-Rel(telegram, public_endpoint, "Доставляет Telegram Update", "HTTPS POST /telegram/webhook")
-Rel(public_endpoint, tunnel, "Передаёт запрос по туннелю, открытому cloudflared", "Cloudflare Tunnel")
-Rel(tunnel, bot_app, "Проксирует запрос webhook", "HTTP POST localhost:3002/telegram/webhook")
-Rel(bot_app, telegram, "Регистрирует публичный URL webhook и отправляет ответы", "HTTPS, api.telegram.org")
+System_Ext(frankfurter, "Frankfurter", "api.frankfurter.dev")
+System_Ext(weather_api, "WeatherAPI.com", "api.weatherapi.com")
+
+Rel(telegram, public_endpoint, "Delivers Telegram updates", "HTTPS POST /telegram/webhook")
+Rel(public_endpoint, tunnel, "Forwards requests through the tunnel opened by cloudflared", "Cloudflare Tunnel")
+Rel(tunnel, bot_app, "Proxies webhook requests", "HTTP POST localhost:3002/telegram/webhook")
+Rel(bot_app, telegram, "Registers the public webhook URL and sends replies", "HTTPS, api.telegram.org")
+Rel(bot_app, frankfurter, "Requests exchange rates", "HTTPS")
+Rel(bot_app, weather_api, "Requests current weather", "HTTPS with an API key")
 
 note bottom of bot_app
-  URL в index.mjs должен совпадать с адресом активного туннеля.
-  Импорты token.mjs указывают на каталог над корнем репозитория.
-  При текущем расположении файла в корне запуск завершится ошибкой импорта.
+  The webhook URL must match the active tunnel address.
+  Keep the bot token, webhook secret, and WeatherAPI key outside Git.
 end note
 @enduml

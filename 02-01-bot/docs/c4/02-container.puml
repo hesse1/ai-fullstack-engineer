@@ -1,17 +1,21 @@
 @startuml
 !include <C4/C4_Container>
 
-title 02-01-bot — контейнеры (C4, уровень 2)
+title 02-01-bot — Target containers (C4, level 2)
 LAYOUT_WITH_LEGEND()
 
-Person(user, "Пользователь Telegram")
-System_Ext(telegram, "Telegram", "Передаёт обновления и предоставляет Bot API.")
+Person(user, "Telegram user", "Chats with the bot in a direct message or group.")
+System_Ext(telegram, "Telegram", "Delivers updates and provides the Bot API.")
+System_Ext(frankfurter, "Frankfurter", "Provides exchange rates.")
+System_Ext(weather_api, "WeatherAPI.com", "Provides current weather by city.")
 
 System_Boundary(bot, "02-01-bot") {
-    Container(bot_app, "Приложение бота", "Node.js, Hono", "Принимает webhook, проверяет секрет и формирует эхо-ответы на текстовые сообщения.")
+    Container(bot_app, "Bot application", "Node.js, Hono", "Verifies incoming webhook requests, handles /start, /convert and /weather, and suggests commands for unrecognized messages.")
 }
 
-Rel(user, telegram, "Отправляет сообщения боту и читает ответы")
-Rel(telegram, bot_app, "Передаёт Telegram Update с секретом в заголовке", "HTTPS POST /telegram/webhook, JSON")
-Rel(bot_app, telegram, "Регистрирует webhook и отправляет эхо-ответы", "HTTPS, Telegram Bot API")
+Rel(user, telegram, "Sends messages to the bot and reads replies")
+Rel(telegram, bot_app, "Delivers Telegram updates with a secret token header", "HTTPS POST /telegram/webhook, JSON")
+Rel(bot_app, telegram, "Registers the webhook and sends replies", "HTTPS, Telegram Bot API")
+Rel(bot_app, frankfurter, "Requests the exchange rate and its date", "HTTPS GET /v2/rate/{base}/{quote}")
+Rel(bot_app, weather_api, "Requests current weather by city with conditions in Russian", "HTTPS GET /v1/current.json with an API key")
 @enduml
