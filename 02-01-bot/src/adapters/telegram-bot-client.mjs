@@ -1,16 +1,18 @@
-import { API_TELEGRAM_TOKEN, WEBHOOK_SECRET } from '../../../../token.mjs';
+import { API_TELEGRAM_TOKEN, WEBHOOK_SECRET } from '../../../token.mjs';
 
 export const telegramApiClient = {
   baseUrl: `https://api.telegram.org/bot${API_TELEGRAM_TOKEN}`,
 
-  async getUpdates(offset) {
-    const url = new URL(`${this.baseUrl}/getUpdates`);
-    url.searchParams.set('offset', offset);
-
-    const response = await fetch(url);
+  async getUsername() {
+    const response = await fetch(`${this.baseUrl}/getMe`);
     const data = await response.json();
+    const username = data?.result?.username;
 
-    return data.result;
+    if (!response.ok || data?.ok !== true || typeof username !== 'string' || !username) {
+      throw new Error('Telegram getMe failed');
+    }
+
+    return username;
   },
 
   async sendMessage(chatId, text) {
@@ -19,8 +21,11 @@ export const telegramApiClient = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: chatId, text }),
     });
-
     const data = await response.json();
+
+    if (!response.ok || data?.ok !== true) {
+      throw new Error('Telegram sendMessage failed');
+    }
 
     return data.result;
   },
@@ -34,6 +39,12 @@ export const telegramApiClient = {
         secret_token: WEBHOOK_SECRET,
       }),
     });
-    return response.json();
+    const data = await response.json();
+
+    if (!response.ok || data?.ok !== true) {
+      throw new Error('Telegram setWebhook failed');
+    }
+
+    return data.result;
   },
 };

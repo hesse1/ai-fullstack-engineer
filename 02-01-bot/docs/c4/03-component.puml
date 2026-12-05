@@ -1,48 +1,38 @@
 @startuml
 !include <C4/C4_Component>
 
-title 02-01-bot — Target application components (C4, level 3)
-LAYOUT_WITH_LEGEND()
-
-System_Ext(telegram, "Telegram", "Delivers updates and provides the Bot API.")
-System_Ext(frankfurter, "Frankfurter", "Provides exchange rates.")
-System_Ext(weather_api, "WeatherAPI.com", "Provides current weather by city.")
+title 02-01-bot — Component overview (C4, level 3)
 
 Container_Boundary(bot_app, "Bot application") {
-    Component(bootstrap, "index.mjs", "Composition root", "Starts Hono on port 3002, mounts the routes, and registers the webhook.")
-
     Boundary(presentation, "src/presentation/") {
-        Component(routes, "telegramRoutes", "Hono router", "Checks X-Telegram-Bot-Api-Secret-Token and returns 401 on mismatch. Routes new messages, accepting command case variations, extra spaces, and @botname suffixes.")
+        Component(routes, "telegramRoutes", "Hono router", "Verifies the webhook secret and parses commands into named input fields.")
     }
 
     Boundary(application, "src/application/") {
-        Component(greeting, "startGreetingUseCase", "Use case", "Greets the user by name when available and shows examples of /convert and /weather.")
-        Component(convert, "convertCurrencyUseCase", "Use case", "Validates the amount and currency codes. Shows the converted amount, rate, and rate date. Uses a rate of 1 for identical currencies and explains errors.")
-        Component(weather, "getWeatherUseCase", "Use case", "Uses the full city name and shows current conditions and local time. Explains missing or unknown cities and service outages.")
-        Component(fallback, "unrecognizedMessageUseCase", "Use case", "Suggests /convert and /weather for plain text, unknown commands, and messages without text.")
+        Component(use_cases, "Use cases", "Application logic", "Select replies for /start, /convert, /weather, and unrecognized messages.")
     }
 
     Boundary(adapters, "src/adapters/") {
-        Component(telegram_client, "telegramApiClient", "HTTP adapter, fetch", "Registers the webhook and sends Telegram messages.")
-        Component(rates_client, "frankfurterApiClient", "HTTP adapter, fetch", "Fetches the exchange rate and its date. Distinguishes unknown currencies from service errors.")
-        Component(weather_client, "weatherApiClient", "HTTP adapter, fetch", "Fetches current conditions in Russian. Distinguishes unknown cities from service errors.")
+        Component(telegram_client, "telegramApiClient", "HTTP adapter, fetch", "Calls the Telegram Bot API.")
     }
 }
 
-Rel(telegram, routes, "Delivers updates with a secret token header", "HTTPS POST /telegram/webhook")
-Rel(bootstrap, routes, "Mounts routes at /telegram", "app.route")
-Rel(bootstrap, telegram_client, "Registers the public webhook URL on startup", "setWebhook")
-Rel(routes, greeting, "Passes chat and name for /start")
-Rel(routes, convert, "Passes chat and arguments for /convert")
-Rel(routes, weather, "Passes chat and city for /weather")
-Rel(routes, fallback, "Passes chat for an unrecognized message")
-Rel(greeting, telegram_client, "Sends the greeting")
-Rel(convert, telegram_client, "Sends the conversion result or help")
-Rel(weather, telegram_client, "Sends current weather or help")
-Rel(fallback, telegram_client, "Sends the command list")
-Rel(convert, rates_client, "Requests a rate for different currencies")
-Rel(weather, weather_client, "Requests current weather by city")
-Rel(telegram_client, telegram, "Registers the webhook and sends messages", "HTTPS, Telegram Bot API")
-Rel(rates_client, frankfurter, "Requests the exchange rate", "HTTPS GET /v2/rate/{base}/{quote}")
-Rel(weather_client, weather_api, "Requests current weather", "HTTPS GET /v1/current.json with an API key")
+Rel_D(routes, use_cases, "Dispatches a parsed command or an unrecognized message")
+Lay_D(use_cases, telegram_client)
+
+note right of routes
+  Telegram posts updates to /telegram/webhook.
+  index.mjs mounts telegramRoutes and supplies the bot username
+  from getMe, then registers the webhook via setWebhook.
+  telegramApiClient handles both startup calls. Use cases send
+  their formatted replies through its sendMessage method.
+  The repository root's token.mjs supplies the bot token, webhook
+  secret, and WeatherAPI key.
+end note
+
+note right of use_cases
+  Each use case directly calls its own presenter in src/presentation/.
+  This creates a dependency in both directions between the layers.
+  Each presenter returns text without calling the use case or doing I/O.
+end note
 @enduml

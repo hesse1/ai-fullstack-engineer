@@ -1,7 +1,7 @@
 @startuml
 !include <C4/C4_Deployment>
 
-title 02-01-bot — Target local development deployment
+title 02-01-bot — Local development deployment
 
 Deployment_Node(telegram_cloud, "Telegram infrastructure", "External service") {
     System_Ext(telegram, "Telegram", "Delivers webhook updates and handles Bot API requests.")
@@ -19,15 +19,15 @@ Deployment_Node(local_host, "Developer workstation", "Local environment") {
 System_Ext(frankfurter, "Frankfurter", "api.frankfurter.dev")
 System_Ext(weather_api, "WeatherAPI.com", "api.weatherapi.com")
 
-Rel(telegram, public_endpoint, "Delivers Telegram updates", "HTTPS POST /telegram/webhook")
+Rel(telegram, public_endpoint, "Delivers Telegram updates with the webhook secret header", "HTTPS POST /telegram/webhook")
 Rel(public_endpoint, tunnel, "Forwards requests through the tunnel opened by cloudflared", "Cloudflare Tunnel")
 Rel(tunnel, bot_app, "Proxies webhook requests", "HTTP POST localhost:3002/telegram/webhook")
-Rel(bot_app, telegram, "Registers the public webhook URL and sends replies", "HTTPS, api.telegram.org")
-Rel(bot_app, frankfurter, "Requests exchange rates", "HTTPS")
+Rel(bot_app, telegram, "Looks up its username, registers the public webhook URL, and sends replies", "HTTPS, api.telegram.org")
+Rel(bot_app, frankfurter, "Requests exchange rates and checks currency codes", "HTTPS")
 Rel(bot_app, weather_api, "Requests current weather", "HTTPS with an API key")
 
 note bottom of bot_app
-  The webhook URL must match the active tunnel address.
+  The webhook URL in index.mjs uses the active tunnel's HTTPS address.
   Keep the bot token, webhook secret, and WeatherAPI key outside Git.
 end note
 @enduml

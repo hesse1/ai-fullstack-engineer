@@ -1,18 +1,18 @@
 @startuml
 !include <C4/C4_Context>
 
-title 02-01-bot — Target system context (C4, level 1)
+title 02-01-bot — System context (C4, level 1)
 LAYOUT_WITH_LEGEND()
 
 Person(user, "Telegram user", "Chats with the bot in a direct message or group.")
 System_Ext(telegram, "Telegram", "Delivers user messages and bot replies.")
-System(bot, "02-01-bot", "Converts currencies, shows current weather, and suggests available commands.")
-System_Ext(frankfurter, "Frankfurter", "Provides exchange rates.")
+System(bot, "02-01-bot", "Greets users, converts currencies, shows current weather, and suggests available commands.")
+System_Ext(frankfurter, "Frankfurter", "Provides currency information and exchange rates.")
 System_Ext(weather_api, "WeatherAPI.com", "Provides current weather by city.")
 
 Rel(user, telegram, "Sends messages to the bot and reads replies")
 Rel(telegram, bot, "Delivers messages and commands")
 Rel(bot, telegram, "Sends greetings, command results, and help messages")
-Rel(bot, frankfurter, "Requests exchange rates")
+Rel(bot, frankfurter, "Requests exchange rates and checks currency codes")
 Rel(bot, weather_api, "Requests current weather by city")
 @enduml
