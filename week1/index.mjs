@@ -11,7 +11,7 @@ app.notFound((context) => context.json({ message: 'Not found' }, 404));
 
 serve({ fetch: app.fetch, port: 3002 }, (info) => {
   const webhookUrl =
-    'https://mortgages-dig-syndication-barriers.trycloudflare.com';
+    'https://know-invision-spyware-printer.trycloudflare.com';
 
   if (webhookUrl) {
     telegramApiClient.setWebhook(`${webhookUrl}/telegram/webhook`);

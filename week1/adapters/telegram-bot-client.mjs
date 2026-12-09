@@ -1,4 +1,4 @@
-import { API_TELEGRAM_TOKEN, WEBHOOK_SECRET } from '../../token.mjs';
+import { API_TELEGRAM_TOKEN, WEBHOOK_SECRET } from '../token.mjs';
 
 export const telegramApiClient = {
   baseUrl: `https://api.telegram.org/bot${API_TELEGRAM_TOKEN}`,

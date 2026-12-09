@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { WEBHOOK_SECRET } from '../../token.mjs';
+import { WEBHOOK_SECRET } from '../token.mjs';
 import { convertCurrencyUseCase } from '../application/convert-currency-use-case.mjs';
 import { startMessageUseCase } from '../application/start-message-use-case.mjs';
 import { timeUseCase } from '../application/time-use-case.mjs';
