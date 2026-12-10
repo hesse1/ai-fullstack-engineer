@@ -4,6 +4,9 @@ services:
     runtime: node
     plan: free
     rootDir: 02-01-bot
+    buildFilter:
+      ignoredPaths:
+        - 02-01-bot/docs/**
     buildCommand: pnpm install --frozen-lockfile
     startCommand: pnpm start
     envVars:

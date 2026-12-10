@@ -13,7 +13,7 @@ Deployment_Node(cloudflare, "Cloudflare infrastructure", "Cloudflare Quick Tunne
 
 Deployment_Node(local_host, "Developer workstation", "Local environment") {
     Deployment_Node(tunnel, "cloudflared process", "pnpm tunnel", "Opens a tunnel to Cloudflare and forwards requests to http://localhost:3002.")
-    Container(bot_app, "Bot application", "Node.js, Hono", "index.mjs starts the HTTP server on port 3002.")
+    Container(bot_app, "Bot application", "Node.js, Hono", "pnpm start runs the HTTP server on port 3002 and registers the tunnel URL with Telegram.")
 }
 
 System_Ext(frankfurter, "Frankfurter", "api.frankfurter.dev")
@@ -26,8 +26,9 @@ Rel(bot_app, telegram, "Looks up its username, registers the public webhook URL,
 Rel(bot_app, frankfurter, "Requests exchange rates and checks currency codes", "HTTPS")
 Rel(bot_app, weather_api, "Requests current weather", "HTTPS with an API key")
 
-note bottom of bot_app
-  The webhook URL in index.mjs uses the active tunnel's HTTPS address.
-  Keep the bot token, webhook secret, and WeatherAPI key outside Git.
+note bottom of local_host
+  From 02-01-bot, run pnpm install and pnpm tunnel.
+  Use the tunnel's HTTPS address as the bot's public URL.
+  Start the bot with pnpm start in a second terminal.
 end note
 @enduml

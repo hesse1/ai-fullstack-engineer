@@ -1,7 +1,7 @@
 @startuml
 !include <C4/C4_Container>
 
-title 02-01-bot — Containers (C4, level 2)
+title 02-01-bot — Production containers (C4, level 2)
 LAYOUT_WITH_LEGEND()
 
 Person(user, "Telegram user", "Chats with the bot in a direct message or group.")
@@ -10,11 +10,11 @@ System_Ext(frankfurter, "Frankfurter", "Provides currency information and exchan
 System_Ext(weather_api, "WeatherAPI.com", "Provides current weather by city.")
 
 System_Boundary(bot, "02-01-bot") {
-    Container(bot_app, "Bot application", "Node.js, Hono", "Verifies incoming webhook requests, handles /start, /convert and /weather, and suggests commands for unrecognized messages.")
+    Container(bot_app, "Bot application", "Node.js, Hono", "Runs as the oraculum-bot web service on Render. Verifies webhook requests and handles /start, /convert, /weather, and unrecognized messages.")
 }
 
 Rel(user, telegram, "Sends messages to the bot and reads replies")
-Rel(telegram, bot_app, "Delivers Telegram updates through the public webhook URL", "HTTPS POST /telegram/webhook, JSON and secret token header")
+Rel(telegram, bot_app, "Delivers Telegram updates through the public Render endpoint", "HTTPS POST /telegram/webhook, JSON and secret token header")
 Rel(bot_app, telegram, "Looks up its username, registers the webhook, and sends replies", "HTTPS, Telegram Bot API")
 Rel(bot_app, frankfurter, "Requests a dated rate or checks a currency code", "HTTPS GET /v2/rate/{base}/{quote} or /v2/currency/{code}")
 Rel(bot_app, weather_api, "Requests current weather by city with conditions in Russian", "HTTPS GET /v1/current.json with an API key")

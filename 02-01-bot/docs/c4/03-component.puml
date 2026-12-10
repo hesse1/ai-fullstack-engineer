@@ -18,16 +18,13 @@ Container_Boundary(bot_app, "Bot application") {
 }
 
 Rel_D(routes, use_cases, "Dispatches a parsed command or an unrecognized message")
-Lay_D(use_cases, telegram_client)
+Rel_D(use_cases, telegram_client, "Sends formatted replies", "sendMessage(chatId, text)")
 
 note right of routes
   Telegram posts updates to /telegram/webhook.
   index.mjs mounts telegramRoutes and supplies the bot username
   from getMe, then registers the webhook via setWebhook.
-  telegramApiClient handles both startup calls. Use cases send
-  their formatted replies through its sendMessage method.
-  src/config.mjs reads the bot token, webhook secret, and
-  WeatherAPI key from environment variables.
+  telegramApiClient handles both startup calls.
 end note
 
 note right of use_cases

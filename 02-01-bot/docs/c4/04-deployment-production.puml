@@ -1,0 +1,26 @@
+@startuml
+!include <C4/C4_Deployment>
+
+title 02-01-bot — Production deployment on Render
+
+System_Ext(telegram, "Telegram", "Delivers webhook updates and handles Bot API requests.")
+System_Ext(frankfurter, "Frankfurter", "api.frankfurter.dev")
+System_Ext(weather_api, "WeatherAPI.com", "api.weatherapi.com")
+
+Deployment_Node(render, "Render", "Production") {
+    Deployment_Node(web_service, "oraculum-bot", "Render Web Service", "Exposes the webhook on the service's public onrender.com HTTPS address.") {
+        Container(bot_app, "Bot application", "Node.js, Hono", "Listens on port 3002 and registers the public webhook URL on startup.")
+    }
+}
+
+Rel(telegram, web_service, "Delivers Telegram updates with the webhook secret header", "HTTPS POST /telegram/webhook")
+Rel(bot_app, telegram, "Looks up its username, registers the public webhook URL, and sends replies", "HTTPS, api.telegram.org")
+Rel(bot_app, frankfurter, "Requests exchange rates and checks currency codes", "HTTPS")
+Rel(bot_app, weather_api, "Requests current weather", "HTTPS with an API key")
+
+note bottom of web_service
+  Blueprint path: 02-01-bot/render.yaml
+  Build: pnpm install --frozen-lockfile
+  Start: pnpm start
+end note
+@enduml
