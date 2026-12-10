@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: oraculum-bot
+    runtime: node
+    plan: free
+    rootDir: 02-01-bot
+    buildCommand: pnpm install --frozen-lockfile
+    startCommand: pnpm start
+    envVars:
+      - key: NODE_VERSION
+        value: "22.20.0"
+      - key: PORT
+        value: "3002"
+      - key: API_TELEGRAM_TOKEN
+        sync: false
+      - key: WEBHOOK_SECRET
+        sync: false
+      - key: WEATHER_API_KEY
+        sync: false
