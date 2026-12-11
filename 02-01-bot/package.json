@@ -2,7 +2,7 @@
   "type": "module",
   "scripts": {
     "tunnel": "cloudflared tunnel --url http://localhost:3002",
-    "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local index.mjs"
+    "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local src/index.mjs"
   },
   "dependencies": {
     "@hono/node-server": "latest",

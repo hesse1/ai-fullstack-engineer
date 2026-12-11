@@ -22,7 +22,7 @@ Rel_D(use_cases, telegram_client, "Sends formatted replies", "sendMessage(chatId
 
 note right of routes
   Telegram posts updates to /telegram/webhook.
-  index.mjs mounts telegramRoutes and supplies the bot username
+  src/index.mjs mounts telegramRoutes and supplies the bot username
   from getMe, then registers the webhook via setWebhook.
   telegramApiClient handles both startup calls.
 end note

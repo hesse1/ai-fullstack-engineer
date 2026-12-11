@@ -1,9 +1,9 @@
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
 
-import { telegramRoutes } from './src/presentation/telegram-routes.mjs';
-import { telegramApiClient } from './src/adapters/telegram-bot-client.mjs';
-import { config } from './src/config.mjs';
+import { telegramRoutes } from './presentation/telegram-routes.mjs';
+import { telegramApiClient } from './adapters/telegram-bot-client.mjs';
+import { config } from './config.mjs';
 
 const webhookUrl = `${config.publicUrl}/telegram/webhook`;
 
