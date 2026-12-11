@@ -7,6 +7,6 @@ dist/
 coverage/
 .DS_Store
 AGENTS.md
-/week2/AGENTS.md
+!/week2/AGENTS.md
 token.mjs
 .env
