@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: ai-fullstack-week2-bot
+    runtime: node
+    plan: free
+    branch: week2
+    rootDir: week2
+    buildFilter:
+      paths:
+        - week2/src/**
+        - week2/package.json
+        - week2/pnpm-lock.yaml
+        - week2/render.yaml
+      ignoredPaths:
+        - week2/docs/**
+    buildCommand: pnpm install --frozen-lockfile
+    startCommand: pnpm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.20.0"
+      - key: API_TELEGRAM_TOKEN
+        sync: false
+      - key: WEBHOOK_SECRET
+        sync: false
+      - key: WEATHER_API_KEY
+        sync: false

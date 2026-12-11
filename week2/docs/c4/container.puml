@@ -1,0 +1,24 @@
+@startuml
+!include <C4/C4_Container>
+
+title Контейнеры Telegram-бота
+
+LAYOUT_WITH_LEGEND()
+
+Person(user, "Пользователь Telegram")
+System_Ext(telegram, "Telegram Bot API", "Передаёт обновления и отправляет сообщения")
+System_Ext(weatherApi, "WeatherAPI.com", "Текущая погода")
+System_Ext(frankfurter, "Frankfurter", "Курсы валют")
+System_Ext(geocoding, "Open-Meteo Geocoding API", "Поиск городов и часовых поясов")
+
+System_Boundary(bot, "Telegram bot") {
+  Container(app, "Приложение бота", "Node.js, Hono", "Принимает webhook, обрабатывает команды и отправляет ответы")
+}
+
+Rel(user, telegram, "Отправляет команды и получает ответы")
+Rel(telegram, app, "Передаёт Update", "HTTPS webhook")
+Rel(app, telegram, "Регистрирует webhook и отправляет сообщения", "HTTPS/JSON")
+Rel(app, weatherApi, "Запрашивает текущую погоду", "HTTPS/JSON")
+Rel(app, frankfurter, "Запрашивает курс валютной пары", "HTTPS/JSON")
+Rel(app, geocoding, "Ищет город и его часовой пояс", "HTTPS/JSON")
+@enduml
