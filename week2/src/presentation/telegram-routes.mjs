@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { convertCurrencyUseCase } from '../application/convert-currency-use-case.mjs';
 import { dogUseCase } from '../application/dog-use-case.mjs';
 import { jokeUseCase } from '../application/joke-use-case.mjs';
+import { populationUseCase } from '../application/population-use-case.mjs';
 import { startMessageUseCase } from '../application/start-message-use-case.mjs';
 import { timeUseCase } from '../application/time-use-case.mjs';
 import { unknownCommandUseCase } from '../application/unknown-command-use-case.mjs';
@@ -57,6 +58,15 @@ telegramRoutes.post('/webhook', async (context) => {
     case '/dog':
       await dogUseCase.execute({ chatId });
       break;
+    case '/population': {
+      const name = args.join(' ').normalize('NFC');
+      if (/^\p{Script=Cyrillic}[\p{Script=Cyrillic}\p{Pd} .,'’()]*$/u.test(name)) {
+        await populationUseCase.execute({ chatId, name });
+      } else {
+        await populationUseCase.execute({ chatId, codes: args.slice(0, -1), year: args.at(-1) });
+      }
+      break;
+    }
     default:
       await unknownCommandUseCase.execute({ chatId });
   }

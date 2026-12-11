@@ -3,7 +3,7 @@ export const startMessagePresenter = {
     const name = typeof firstName === 'string' ? firstName.trim() : '';
     const greeting = name ? `👋 Привет, ${name}!` : '👋 Привет!';
 
-    return `${greeting} Я умею конвертировать валюты, показывать погоду и время, шутить и присылать фото собак.\n` +
-      'Попробуй, например:\n/convert 100 USD EUR\n/weather Минск\n/time Токио\n/joke programming\n/dog';
+    return `${greeting} Я умею конвертировать валюты, показывать погоду и время, шутить, присылать фото собак, показывать и сравнивать население стран.\n` +
+      'Попробуй, например:\n/convert 100 USD EUR\n/weather Минск\n/time Токио\n/joke programming\n/dog\n/population JP KR 2023';
   },
 };
