@@ -1,4 +1,5 @@
 import { config } from '../config.mjs';
+import { fetchWithTimeout } from './fetch-with-timeout.mjs';
 
 export const CITY_NOT_FOUND = 'CITY_NOT_FOUND';
 
@@ -17,7 +18,7 @@ export const weatherApiClient = {
       lang: 'ru',
     });
 
-    const response = await fetch(url);
+    const response = await fetchWithTimeout(url);
     const data = await response.json();
 
     if (response.status === 400 && data?.error?.code === WEATHER_API_CITY_NOT_FOUND) {

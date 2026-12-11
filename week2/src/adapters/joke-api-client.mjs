@@ -1,3 +1,5 @@
+import { fetchWithTimeout } from './fetch-with-timeout.mjs';
+
 export const JOKE_NOT_FOUND = 'JOKE_NOT_FOUND';
 
 const JOKE_API_NO_MATCH = 106;
@@ -10,7 +12,7 @@ export const jokeApiClient = {
   async getRandom(category = 'Any', type) {
     const typeFilter = type ? `&type=${encodeURIComponent(type)}` : '';
     const url = `https://v2.jokeapi.dev/joke/${encodeURIComponent(category)}?safe-mode${typeFilter}`;
-    const response = await fetch(url, { signal: AbortSignal.timeout(4000) });
+    const response = await fetchWithTimeout(url);
     const data = await response.json();
 
     if (response.status === 400 && data?.error === true && data.code === JOKE_API_NO_MATCH) {

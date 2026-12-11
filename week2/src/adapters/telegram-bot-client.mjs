@@ -1,13 +1,13 @@
 import { config } from '../config.mjs';
+import { fetchWithTimeout } from './fetch-with-timeout.mjs';
 
 const baseUrl = `https://api.telegram.org/bot${config.telegramToken}`;
 
-async function request(method, body, signal) {
-  const response = await fetch(`${baseUrl}/${method}`, {
+async function request(method, body) {
+  const response = await fetchWithTimeout(`${baseUrl}/${method}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-    signal,
   });
   const data = await response.json();
 
@@ -32,7 +32,7 @@ export const telegramApiClient = {
   },
 
   sendPhoto(chatId, photoUrl) {
-    return request('sendPhoto', { chat_id: chatId, photo: photoUrl }, AbortSignal.timeout(5000));
+    return request('sendPhoto', { chat_id: chatId, photo: photoUrl });
   },
 
   setWebhook(webhookUrl) {

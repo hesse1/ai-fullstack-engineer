@@ -1,10 +1,12 @@
+import { fetchWithTimeout } from './fetch-with-timeout.mjs';
+
 export const UNKNOWN_CURRENCY = 'UNKNOWN_CURRENCY';
 
 export const currencyApiClient = {
   async getRate(from, to) {
     const sameCurrency = from === to;
     const path = sameCurrency ? `currency/${from}` : `rate/${from}/${to}`;
-    const response = await fetch(`https://api.frankfurter.dev/v2/${path}`);
+    const response = await fetchWithTimeout(`https://api.frankfurter.dev/v2/${path}`);
     if (sameCurrency && response.status === 404) {
       const error = new Error(`Unknown currency: ${from}`);
       error.code = UNKNOWN_CURRENCY;
