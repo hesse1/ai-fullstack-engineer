@@ -8,11 +8,11 @@ System_Ext(provider, "JokeAPI", "Источник данных для коман
 
 Container_Boundary(app, "Приложение бота") {
   Boundary(presentation, "src/presentation/") {
-    Component(routes, "telegramRoutes", "Hono", "Проверяет секрет вебхука и маршрутизирует сообщения")
-    Component(presenter, "jokePresenter", "JavaScript (ESM)", "Форматирует шутку из одной или двух частей либо сообщение об ошибке")
+    Component(routes, "telegramRoutes", "Hono", "Проверяет секрет вебхука, выделяет поля команды /joke и передаёт их в сценарий")
+    Component(presenter, "jokePresenter", "JavaScript (ESM)", "Форматирует шутку, справку со списком категорий или сообщение об ошибке")
   }
   Boundary(application, "src/application/") {
-    Component(use_case, "jokeUseCase", "JavaScript (ESM)", "Проверяет аргументы и выбирает ответ по результату запроса")
+    Component(use_case, "jokeUseCase", "JavaScript (ESM)", "Проверяет параметры, отвечает на /joke help без обращения к JokeAPI и выбирает ответ на запрос шутки")
   }
   Boundary(adapters, "src/adapters/") {
     Component(telegram_client, "telegramApiClient", "JavaScript (ESM)", "Отправляет текстовое сообщение")
@@ -21,10 +21,10 @@ Container_Boundary(app, "Приложение бота") {
 }
 
 Rel(telegram, routes, "Передаёт Update", "HTTPS POST /telegram/webhook")
-Rel(routes, use_case, "Передаёт chatId и аргументы команды")
+Rel(routes, use_case, "Передаёт chatId, type и категорию")
 Rel(use_case, presenter, "Получает текст ответа")
 Rel(use_case, telegram_client, "Передаёт chatId и текст ответа")
 Rel(telegram_client, telegram, "Отправляет сообщение", "HTTPS POST sendMessage")
-Rel(use_case, data_client, "Запрашивает шутку по категории")
-Rel(data_client, provider, "Запрашивает шутку в безопасном режиме", "HTTPS GET /joke/{категория}?safe-mode")
+Rel(use_case, data_client, "Передаёт категорию и необязательный тип шутки")
+Rel(data_client, provider, "Запрашивает безопасную шутку и добавляет type=twopart по запросу", "HTTPS GET /joke/{category}?safe-mode")
 @enduml

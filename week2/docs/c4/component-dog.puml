@@ -28,5 +28,5 @@ Rel(use_case, telegram_client, "Передаёт chatId и URL фото или �
 Rel(telegram_client, telegram, "Отправляет фото без подписи либо сообщение об ошибке", "HTTPS POST sendPhoto / sendMessage")
 Rel(telegram, dogImages, "Загружает фото по переданному URL", "HTTPS GET")
 Rel(use_case, data_client, "Запрашивает URL фото")
-Rel(data_client, provider, "Запрашивает URL случайного фото", "HTTPS GET /breeds/image/random")
+Rel(data_client, provider, "Запрашивает URL случайного фото", "HTTPS/JSON")
 @enduml
