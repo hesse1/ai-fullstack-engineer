@@ -1,0 +1,21 @@
+@startuml UC_Start
+title Сценарий — Начать общение с ботом
+
+actor "Пользователь" as user
+participant "Telegram-бот" as bot
+
+user -> bot : Отправляет /start в Telegram
+activate bot
+alt Текущая версия
+    bot --> user : «👋 Привет, Аня! Я умею конвертировать валюты, показывать погоду и время.\nПопробуй, например:\n/convert 100 USD EUR\n/weather Минск\n/time Токио»
+else Пример из ТЗ после добавления /joke и /dog
+    bot --> user : «👋 Привет, Аня! Я умею конвертировать валюты, показывать погоду и время, шутить и присылать фото собак.\nПопробуй, например:\n/convert 100 USD EUR\n/weather Минск\n/time Токио\n/joke programming\n/dog»
+end
+deactivate bot
+
+note over user, bot
+    В текущей версии бот обращается к пользователю по имени,
+    если оно доступно. Иначе приветствие начинается с «👋 Привет!».
+end note
+
+@enduml
