@@ -9,8 +9,8 @@ activate bot
 
 note over user, bot
     Без категории или с any бот выбирает шутку из любой категории.
-    /joke twopart запрашивает шутку из двух частей.
-    /joke programming twopart запрашивает её из категории programming.
+    /joke punchline запрашивает шутку из двух частей.
+    /joke programming punchline запрашивает её из категории programming.
     Тема состоит из одного слова. Регистр букв не важен.
     В группе можно написать /Joke@<имя_бота> PROGRAMMING.
     Бот присылает шутки для широкой аудитории на английском языке.
@@ -19,10 +19,10 @@ end note
 alt Пользователь отправил /joke help
     bot --> user : Показывает список категорий и примеры команд
     note over bot
-        Формат: /joke [категория] [twopart]
+        Формат: /joke [категория] [punchline]
         Категории: misc, programming, dark, pun, spooky, christmas. Любая категория — any.
         Например: /joke programming
-        Шутка из двух частей: /joke twopart или /joke programming twopart
+        Шутка из двух частей: /joke punchline или /joke programming punchline
     end note
 else Шутка из одной части
     bot --> user : Текст случайной шутки

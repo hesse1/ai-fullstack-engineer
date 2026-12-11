@@ -6,7 +6,7 @@ export const unknownCommandPresenter = {
       '/convert <сумма> <из валюты> <в валюту> - конвертация, например /convert 100 USD EUR',
       '/weather <город> - погода сейчас, например /weather Минск',
       '/time <город> - местное время, например /time Токио',
-      '/joke [категория] [twopart] - шутка, /joke help - категории и примеры',
+      '/joke [категория] [punchline] - шутка, /joke help - категории и примеры',
       '/dog - случайное фото собаки',
       '/population <код страны> <год> — население одной страны, например /population CN 2023',
       '/population <код страны 1> <код страны 2> <год> — сравнение населения, например /population JP KR 2023',

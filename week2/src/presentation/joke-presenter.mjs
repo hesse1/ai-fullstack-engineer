@@ -1,8 +1,8 @@
 const FORMAT_HINT = [
-  'Формат: /joke [категория] [twopart]',
+  'Формат: /joke [категория] [punchline]',
   'Категории: misc, programming, dark, pun, spooky, christmas. Любая категория — any.',
   'Например: /joke programming',
-  'Шутка из двух частей: /joke twopart или /joke programming twopart',
+  'Шутка из двух частей: /joke punchline или /joke programming punchline',
 ].join('\n');
 const MAX_CATEGORY_LABEL_LENGTH = 256;
 

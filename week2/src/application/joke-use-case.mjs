@@ -7,9 +7,9 @@ export const jokeUseCase = {
     const categoryName = category?.toLowerCase();
     const requestedType = type?.toLowerCase();
     const isHelp = categoryName === 'help';
-    const isTypeOnly = categoryName === 'twopart';
+    const isPunchlineOnly = categoryName === 'punchline';
 
-    if (requestedType && (requestedType !== 'twopart' || isHelp || isTypeOnly)) {
+    if (requestedType && (requestedType !== 'punchline' || isHelp || isPunchlineOnly)) {
       await telegramApiClient.sendMessage(chatId, jokePresenter.invalidFormat());
       return;
     }
@@ -19,8 +19,8 @@ export const jokeUseCase = {
       return;
     }
 
-    const jokeCategory = isTypeOnly ? undefined : category;
-    const jokeType = isTypeOnly ? categoryName : requestedType;
+    const jokeCategory = isPunchlineOnly ? undefined : category;
+    const jokeType = isPunchlineOnly || requestedType === 'punchline' ? 'twopart' : undefined;
     if (jokeCategory && !/^[a-z]{1,64}$/i.test(jokeCategory)) {
       await telegramApiClient.sendMessage(chatId, jokePresenter.categoryNotFound(jokeCategory));
       return;
