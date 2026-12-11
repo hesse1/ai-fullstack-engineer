@@ -8,6 +8,9 @@ System_Ext(telegram, "Telegram Bot API", "Передаёт обновления 
 System_Ext(cloudflare, "Cloudflare Tunnel", "Публикует HTTPS-адрес для вебхука")
 System_Ext(weather, "WeatherAPI.com", "Текущая погода")
 System_Ext(currency, "Frankfurter", "Курсы валют")
+System_Ext(jokeApi, "JokeAPI", "Случайные шутки")
+System_Ext(dogApi, "Dog CEO API", "Адрес случайного фото")
+System_Ext(dogImages, "Хост изображений Dog CEO", "Файлы фотографий")
 System_Ext(geocoding, "Open-Meteo Geocoding API", "Города и часовые пояса")
 
 Deployment_Node(local, "Компьютер разработчика", "Локальное окружение") {
@@ -23,4 +26,8 @@ Rel(app, telegram, "Регистрирует webhook и отправляет с�
 Rel(app, weather, "Запрашивает текущую погоду", "HTTPS/JSON")
 Rel(app, currency, "Запрашивает курс валютной пары", "HTTPS/JSON")
 Rel(app, geocoding, "Запрашивает город и часовой пояс", "HTTPS/JSON")
+Rel(app, jokeApi, "Запрашивает случайную шутку в безопасном режиме", "HTTPS/JSON")
+Rel(app, dogApi, "Запрашивает URL случайного фото", "HTTPS/JSON")
+Rel(app, telegram, "Передаёт URL фото для /dog", "HTTPS POST sendPhoto")
+Rel(telegram, dogImages, "Загружает фото по URL", "HTTPS GET")
 @enduml

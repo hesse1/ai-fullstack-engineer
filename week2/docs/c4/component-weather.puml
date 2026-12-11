@@ -7,18 +7,24 @@ System_Ext(telegram, "Telegram Bot API", "Передаёт обновления 
 System_Ext(provider, "WeatherAPI.com", "Источник данных для команды")
 
 Container_Boundary(app, "Приложение бота") {
-  Component(routes, "Telegram Routes", "Hono", "Проверяет секрет вебхука и разбирает команду")
-  Component(use_case, "Weather Use Case", "JavaScript (ESM)", "Получает текущую погоду для города")
-  Component(presenter, "Weather Presenter", "JavaScript (ESM)", "Форматирует погоду или подсказку")
-  Component(telegram_client, "Telegram Bot Client", "JavaScript (ESM)", "Отправляет сообщение через Bot API")
-  Component(data_client, "Weather API Client", "JavaScript (ESM)", "Запрашивает текущую погоду")
+  Boundary(presentation, "src/presentation/") {
+    Component(routes, "telegramRoutes", "Hono", "Проверяет секрет вебхука и маршрутизирует сообщения")
+    Component(presenter, "weatherPresenter", "JavaScript (ESM)", "Форматирует погоду или сообщение об ошибке")
+  }
+  Boundary(application, "src/application/") {
+    Component(use_case, "weatherUseCase", "JavaScript (ESM)", "Получает текущую погоду для города")
+  }
+  Boundary(adapters, "src/adapters/") {
+    Component(telegram_client, "telegramApiClient", "JavaScript (ESM)", "Отправляет текстовое сообщение")
+    Component(data_client, "weatherApiClient", "JavaScript (ESM)", "Запрашивает текущую погоду в городе")
+  }
 }
 
 Rel(telegram, routes, "Передаёт Update", "HTTPS POST /telegram/webhook")
-Rel(routes, use_case, "Передаёт chatId и аргументы команды")
+Rel(routes, use_case, "Передаёт chatId и название города")
 Rel(use_case, presenter, "Получает текст ответа")
 Rel(use_case, telegram_client, "Передаёт chatId и текст ответа")
-Rel(telegram_client, telegram, "Отправляет сообщение", "HTTPS/JSON")
-Rel(use_case, data_client, "Запрашивает данные для ответа")
-Rel(data_client, provider, "Запрашивает текущую погоду", "HTTPS/JSON")
+Rel(telegram_client, telegram, "Отправляет сообщение", "HTTPS POST sendMessage")
+Rel(use_case, data_client, "Передаёт название города")
+Rel(data_client, provider, "Запрашивает текущую погоду в городе", "HTTPS/JSON")
 @enduml
